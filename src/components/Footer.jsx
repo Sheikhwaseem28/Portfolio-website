@@ -1,44 +1,67 @@
-import { motion } from "framer-motion";
 import { CONTACT } from "../Data.js";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { SiLeetcode } from "react-icons/si";
+import { NAV_PAGES } from "../routes/navConfig";
+import { useSmoothScroll } from "../context/SmoothScrollContext";
 
-const Footer = () => (
-  <motion.footer
-    initial={{ opacity: 0 }}
-    whileInView={{ opacity: 1 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.8 }}
-    className="border-t border-white/[0.06] py-10"
-  >
-    <div className="container mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-6">
-      {/* Brand */}
-      <div>
-        <p className="text-sm font-semibold text-[#F5F5F5]">Sheikh Waseem</p>
-        <p className="text-xs text-[#A1A1AA] mt-0.5">Software Developer</p>
-      </div>
+const Footer = () => {
+  const { scrollTo, scrollToTop } = useSmoothScroll();
 
-      {/* Social */}
-      <div className="flex items-center gap-4 text-[#A1A1AA] text-base">
-        {[
-          { Icon: FaLinkedin, href: CONTACT.linkedin },
-          { Icon: FaGithub, href: CONTACT.github },
-          { Icon: SiLeetcode, href: CONTACT.leetcode },
-        ].map(({ Icon, href }, i) => (
-          <motion.a
-            key={i}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ scale: 1.2, color: "#F5F5F5" }}
-            className="hover:text-[#F5F5F5] transition-colors"
-          >
-            <Icon />
-          </motion.a>
-        ))}
+  const handleLinkClick = (id) => {
+    if (id === "home") {
+      scrollToTop(false);
+    } else {
+      scrollTo(`#${id}`, { offset: -80, duration: 1.15 });
+    }
+  };
+
+  return (
+    <footer className="relative z-10 border-t border-muted-gray/20 py-7">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-20 flex flex-col lg:flex-row items-center justify-between gap-6">
+        {/* Brand */}
+        <div className="text-center lg:text-left">
+          <p className="text-sm font-semibold text-ivory tracking-wide">Sheikh Waseem</p>
+          <p className="text-xs text-champagne mt-0.5">
+            Software Developer · {CONTACT.availability}
+          </p>
+        </div>
+
+        {/* Quick Section Links */}
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          {NAV_PAGES.map((page) => (
+            <button
+              key={page.id}
+              type="button"
+              onClick={() => handleLinkClick(page.id)}
+              className="text-xs text-muted-gray hover:text-champagne transition-colors"
+            >
+              {page.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Social */}
+        <div className="flex items-center gap-5 text-muted-gray text-base">
+          {[
+            { Icon: FaLinkedin, href: CONTACT.linkedin, label: "LinkedIn" },
+            { Icon: FaGithub, href: CONTACT.github, label: "GitHub" },
+            { Icon: SiLeetcode, href: CONTACT.leetcode, label: "LeetCode" },
+          ].map(({ Icon, href, label }, i) => (
+            <a
+              key={i}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              className="hover:text-champagne hover:scale-110 transition-all"
+            >
+              <Icon />
+            </a>
+          ))}
+        </div>
       </div>
-    </div>
-  </motion.footer>
-);
+    </footer>
+  );
+};
 
 export default Footer;

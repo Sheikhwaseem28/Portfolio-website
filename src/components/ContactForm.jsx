@@ -4,9 +4,9 @@ import { FaPaperPlane, FaUser, FaEnvelope, FaComment } from "react-icons/fa";
 import { MdSubject } from "react-icons/md";
 
 const inputClass =
-  "w-full pl-11 pr-4 py-3.5 bg-[#1A1A1A] border border-white/[0.08] rounded-xl " +
-  "focus:border-white/30 focus:outline-none text-[#F5F5F5] text-sm " +
-  "transition-all duration-200 placeholder:text-[#A1A1AA]/50";
+  "w-full pl-11 pr-4 py-3.5 bg-obsidian/70 border border-muted-gray/25 rounded-xl " +
+  "focus:border-champagne focus:outline-none text-ivory text-sm " +
+  "transition-all duration-200 placeholder:text-muted-gray/70";
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
@@ -33,11 +33,11 @@ const ContactForm = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.7 }}
-      className="max-w-3xl mx-auto"
+      transition={{ duration: 0.65 }}
+      className="w-full h-full flex flex-col justify-center"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -53,7 +53,7 @@ const ContactForm = () => {
               <motion.div
                 animate={{
                   scale: focusedField === name ? 1.1 : 1,
-                  color: focusedField === name ? "#F5F5F5" : "#A1A1AA",
+                  color: focusedField === name ? "#C6A66B" : "#85817A",
                 }}
                 transition={{ duration: 0.2 }}
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10"
@@ -86,7 +86,7 @@ const ContactForm = () => {
           <motion.div
             animate={{
               scale: focusedField === "message" ? 1.1 : 1,
-              color: focusedField === "message" ? "#F5F5F5" : "#A1A1AA",
+              color: focusedField === "message" ? "#C6A66B" : "#85817A",
             }}
             transition={{ duration: 0.2 }}
             className="absolute left-3.5 top-4 pointer-events-none z-10"
@@ -120,8 +120,8 @@ const ContactForm = () => {
             disabled={submitted}
             className={`relative w-full flex items-center justify-center gap-3 font-semibold text-sm py-4 rounded-xl transition-all overflow-hidden ${
               submitted
-                ? "bg-white/10 text-[#A1A1AA] cursor-default"
-                : "bg-[#F5F5F5] text-[#0F0F0F] hover:bg-white"
+                ? "bg-champagne/15 text-champagne border border-champagne/30 cursor-default"
+                : "bg-champagne text-obsidian hover:bg-ivory"
             }`}
           >
             {/* Shine sweep */}
@@ -131,7 +131,7 @@ const ContactForm = () => {
                 animate={{ x: ["-100%", "200%"] }}
                 transition={{ duration: 2, repeat: Infinity, repeatDelay: 1.5, ease: "linear" }}
                 style={{
-                  background: "linear-gradient(90deg, transparent, rgba(0,0,0,0.06), transparent)",
+                  background: "linear-gradient(90deg, transparent, rgba(245,241,232,0.25), transparent)",
                   transform: "skewX(-20deg)",
                 }}
               />

@@ -1,14 +1,14 @@
+import { useRef, useEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONTACT } from "../Data.js";
-import { motion } from "framer-motion";
-import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaLinkedin, FaGithub } from "react-icons/fa";
+import { FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaLinkedin, FaGithub, FaArrowRight } from "react-icons/fa";
 import { SiLeetcode } from "react-icons/si";
+import SectionHeader from "./SectionHeader";
+import { useGsapReveal } from "../hooks/useGsapReveal";
+import { useSmoothScroll } from "../context/SmoothScrollContext";
 
-const fadeUp = (delay = 0) => ({
-  initial:   { opacity: 0, y: 30 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport:  { once: true },
-  transition:{ duration: 0.6, delay, ease: "easeInOut" },
-});
+gsap.registerPlugin(ScrollTrigger);
 
 const handleEmailClick = () => {
   try {
@@ -20,118 +20,156 @@ const handleEmailClick = () => {
   }
 };
 
-export const Contact = () => (
-  <div id="contact" className="section-divider py-12 md:py-24">
-    {/* Heading */}
-    <motion.div
-      {...fadeUp(0)}
-      className="text-center mb-10 md:mb-16"
-    >
-      <p className="text-xs tracking-[0.3em] text-[#A1A1AA] uppercase mb-3">Let's Connect</p>
-      <h2 className="text-3xl sm:text-5xl font-bold text-[#F5F5F5]">
-        Contact <span className="text-[#A1A1AA] font-light">Me</span>
-      </h2>
-    </motion.div>
+export const Contact = () => {
+  const sectionRef = useRef(null);
+  const monolithsRef = useRef(null);
+  const { scrollTo } = useSmoothScroll();
+  useGsapReveal(sectionRef);
 
-    <div className="max-w-4xl mx-auto">
-      {/* Info cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
-        {[
-          { Icon: FaMapMarkerAlt, label: "Location", value: CONTACT.address,  link: null },
-          { Icon: FaPhoneAlt,     label: "Phone",    value: CONTACT.phoneNo,  link: `tel:${CONTACT.phoneNo}` },
-          { Icon: FaEnvelope,     label: "Email",    value: CONTACT.email,    link: `mailto:${CONTACT.email}`, onClick: handleEmailClick },
-        ].map(({ Icon, label, value, link, onClick }, i) => (
-          <motion.div
+  useEffect(() => {
+    const grid = monolithsRef.current;
+    if (!grid) return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      const cards = grid.querySelectorAll("[data-contact-card]");
+      if (cards.length) {
+        gsap.set(cards, { opacity: 0, y: 24, rotationY: -8, transformPerspective: 900 });
+        ScrollTrigger.batch(cards, {
+          start: "top 90%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              rotationY: 0,
+              duration: 0.75,
+              stagger: 0.1,
+              ease: "power3.out",
+              force3D: true,
+              clearProps: "transform",
+            }),
+        });
+      }
+    }, grid);
+
+    return () => ctx.revert();
+  }, []);
+
+  const cards = [
+    { Icon: FaMapMarkerAlt, label: "Location", value: CONTACT.address, link: null },
+    { Icon: FaPhoneAlt, label: "Phone", value: CONTACT.phoneNo, link: `tel:${CONTACT.phoneNo}` },
+    {
+      Icon: FaEnvelope,
+      label: "Email",
+      value: CONTACT.email,
+      link: `mailto:${CONTACT.email}`,
+      onClick: handleEmailClick,
+    },
+  ];
+
+  return (
+    <section ref={sectionRef} id="contact" className="py-8 md:py-12">
+      <div data-gsap="hero">
+        <SectionHeader title="Contact" accent="Me" />
+      </div>
+
+      {/* 3-Column Domino Monoliths */}
+      <div
+        ref={monolithsRef}
+        className="w-full grid grid-cols-1 md:grid-cols-3 gap-5 mb-5"
+      >
+        {cards.map(({ Icon, label, value, link, onClick }, i) => (
+          <div
             key={i}
-            {...fadeUp(i * 0.15)}
-            whileHover={{ y: -6, transition: { duration: 0.25 } }}
-            className="glass-card rounded-2xl p-6 text-center hover:border-white/20 transition-colors group"
+            data-contact-card
+            className="glass-card rounded-3xl p-6 sm:p-8 hover:border-champagne/45 hover:-translate-y-1 transition-all group relative overflow-hidden flex flex-col justify-between gap-6"
           >
-            <div className="flex items-center justify-center mb-4">
-              <motion.div
-                whileHover={{ scale: 1.2, rotate: [0,-10,10,0] }}
-                transition={{ duration: 0.4 }}
-                className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center"
-              >
-                <Icon className="text-[#A1A1AA] group-hover:text-[#F5F5F5] transition-colors text-lg" />
-              </motion.div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none text-6xl font-bold text-champagne/[0.08] group-hover:text-champagne/[0.16] transition-colors absolute top-3 right-5 leading-none"
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+
+            <div className="w-12 h-12 rounded-2xl bg-champagne/10 border border-champagne/25 flex items-center justify-center flex-shrink-0 group-hover:bg-champagne group-hover:text-obsidian text-champagne transition-all">
+              <Icon className="text-lg" />
             </div>
-            <p className="text-xs text-[#A1A1AA] uppercase tracking-widest mb-1">{label}</p>
-            {link ? (
-              <a
-                href={link}
-                onClick={onClick ? (e) => { e.preventDefault(); onClick(); } : undefined}
-                className="text-sm text-[#F5F5F5] hover:text-[#A1A1AA] transition-colors break-all"
-              >
-                {value}
-              </a>
-            ) : (
-              <p className="text-sm text-[#F5F5F5] break-all">{value}</p>
-            )}
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: "100%" }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.4 + i * 0.1 }}
-              className="h-px mt-4 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-            />
-          </motion.div>
+
+            <div>
+              <p className="text-[11px] text-champagne font-mono uppercase tracking-widest mb-1.5">
+                {label}
+              </p>
+              {link ? (
+                <a
+                  href={link}
+                  onClick={
+                    onClick
+                      ? (e) => {
+                          e.preventDefault();
+                          onClick();
+                        }
+                      : undefined
+                  }
+                  className="text-sm sm:text-base text-ivory hover:text-champagne transition-colors break-all font-medium"
+                >
+                  {value}
+                </a>
+              ) : (
+                <p className="text-sm sm:text-base text-ivory break-all font-medium">
+                  {value}
+                </p>
+              )}
+            </div>
+          </div>
         ))}
       </div>
 
-      {/* Divider */}
-      <motion.div
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="h-px bg-gradient-to-r from-transparent via-white/15 to-transparent mb-12"
-      />
+      {/* Social & Direct Action Bar */}
+      <div
+        data-gsap="scroll-card"
+        className="glass-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
+        <div className="space-y-2">
+          <h3 className="text-xl sm:text-2xl font-bold text-ivory">
+            Open to new projects, full-time roles & collaborations.
+          </h3>
+          <p className="text-muted-gray text-sm">
+            {CONTACT.availability} · Connect across platforms or send an inquiry below.
+          </p>
+        </div>
 
-      {/* Social links */}
-      <motion.div {...fadeUp(0.3)} className="text-center">
-        <p className="text-sm text-[#A1A1AA] mb-6 tracking-wide">Connect with me</p>
-        <div className="flex justify-center items-center gap-5">
+        <div className="flex flex-wrap items-center gap-4">
           {[
             { Icon: FaLinkedin, href: CONTACT.linkedin, label: "LinkedIn" },
-            { Icon: FaGithub,   href: CONTACT.github,   label: "GitHub"   },
-            { Icon: SiLeetcode, href: CONTACT.leetcode,  label: "LeetCode" },
+            { Icon: FaGithub, href: CONTACT.github, label: "GitHub" },
+            { Icon: SiLeetcode, href: CONTACT.leetcode, label: "LeetCode" },
           ].map(({ Icon, href, label }, i) => (
-            <motion.a
+            <a
               key={i}
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              initial={{ opacity: 0, scale: 0 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 200, delay: 0.4 + i * 0.1 }}
-              whileHover={{ scale: 1.25 }}
-              whileTap={{ scale: 0.9 }}
               aria-label={label}
-              className="w-12 h-12 rounded-full glass-card flex items-center justify-center text-[#A1A1AA] hover:text-[#F5F5F5] hover:border-white/25 transition-all text-xl"
+              className="w-11 h-11 rounded-xl bg-ivory/[0.04] border border-muted-gray/25 flex items-center justify-center text-muted-gray hover:text-champagne hover:border-champagne/50 hover:scale-110 transition-all text-lg"
             >
               <Icon />
-            </motion.a>
+            </a>
           ))}
-        </div>
-      </motion.div>
 
-      {/* CTA */}
-      <motion.div {...fadeUp(0.5)} className="text-center mt-12">
-        <p className="text-[#A1A1AA] text-sm sm:text-base mb-6 max-w-xl mx-auto leading-relaxed">
-          I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.
-        </p>
-        <motion.button
-          onClick={handleEmailClick}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.96 }}
-          className="inline-flex items-center gap-3 bg-[#F5F5F5] text-[#0F0F0F] font-semibold text-sm px-8 py-3 rounded-full hover:bg-white transition-all"
-        >
-          <FaEnvelope />
-          Send Me an Email
-        </motion.button>
-      </motion.div>
-    </div>
-  </div>
-);
+          <button
+            type="button"
+            onClick={() => scrollTo("#message", { offset: -80, duration: 1.45 })}
+            className="inline-flex items-center gap-2.5 bg-champagne text-obsidian font-semibold text-sm px-6 py-3 rounded-full hover:bg-ivory transition-all"
+          >
+            Send a Message
+            <FaArrowRight className="text-xs" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+};

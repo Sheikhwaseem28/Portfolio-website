@@ -49,10 +49,10 @@ const ParticlesBackground = () => {
             },
             particles: {
               color: {
-                value: "#7877c6",
+                value: "#C6A66B",
               },
               links: {
-                color: "#7877c6",
+                color: "#85817A",
                 distance: 150,
                 enable: true,
                 opacity: 0.3,

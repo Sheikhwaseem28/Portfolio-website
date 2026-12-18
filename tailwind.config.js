@@ -4,17 +4,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bw: {
-          bg:     '#0F0F0F',
-          text:   '#F5F5F5',
-          accent: '#A1A1AA',
-          card:   '#1A1A1A',
-          border: 'rgba(255,255,255,0.08)',
-        },
+        obsidian: "#171717",
+        champagne: "#C6A66B",
+        ivory: "#F5F1E8",
+        "muted-gray": "#85817A",
       },
       fontFamily: {
-        sans:   ['Inter', 'sans-serif'],
-        poppins:['Poppins', 'sans-serif'],
+        sans: ["Inter", "sans-serif"],
+        poppins: ["Poppins", "sans-serif"],
       },
     },
   },

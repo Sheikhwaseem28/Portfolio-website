@@ -1,23 +1,35 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const ScrollProgress = () => {
+  const barRef = useRef(null);
+
   useEffect(() => {
-    const bar = document.getElementById("scroll-progress-bar");
-    const onScroll = () => {
-      const scrolled =
-        (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
-      if (bar) bar.style.width = scrolled + "%";
-    };
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    const ctx = gsap.context(() => {
+      if (!barRef.current) return;
+      gsap.to(barRef.current, {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          start: "top top",
+          end: "max",
+          scrub: 0.35,
+        },
+      });
+    });
+
+    return () => ctx.revert();
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 h-[2px] z-[999] bg-white/5">
+    <div className="fixed top-0 left-0 right-0 h-[2px] z-[999] bg-muted-gray/15 pointer-events-none">
       <div
-        id="scroll-progress-bar"
-        className="h-full bg-[#F5F5F5] transition-all duration-100"
-        style={{ width: "0%" }}
+        ref={barRef}
+        className="h-full w-full bg-champagne origin-left will-change-transform"
+        style={{ transform: "scaleX(0)" }}
       />
     </div>
   );
